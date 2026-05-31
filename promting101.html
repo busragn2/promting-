@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Mühendisliği Rehberi — Anthropic Uzmanlarından</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,700&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── DESIGN TOKENS ───────────────────────────────────────────── */
+:root {
+  --cream:   #fdf8f0;
+  --paper:   #fffef9;
+  --sand:    #f5ede0;
+  --blush:   #fde8e8;
+  --sky:     #e3f0ff;
+  --mint:    #e2f7ef;
+  --lemon:   #fff9db;
+  --lavender:#f0eeff;
+  --peach:   #fff0e6;
+
+  --ink:     #1a1a2e;
+  --ink2:    #2d2d4a;
+  --muted:   #7b7b9e;
+  --rule:    #e8e0d4;
+
+  --coral:   #e8614d;
+  --teal:    #0d9488;
+  --indigo:  #4f46e5;
+  --amber:   #d97706;
+  --rose:    #e11d48;
+  --green:   #16a34a;
+  --purple:  #7c3aed;
+
+  --shadow-sm: 0 2px 8px rgba(26,26,46,.07);
+  --shadow-md: 0 6px 24px rgba(26,26,46,.10);
+  --shadow-lg: 0 16px 48px rgba(26,26,46,.13);
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:7px;}
+::-webkit-scrollbar-track{background:var(--sand);}
+::-webkit-scrollbar-thumb{background:#c4b5a5;border-radius:4px;}
+
+/* ── TOPBAR ── */
+#topbar {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: rgba(253,248,240,.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1.5px solid var(--rule);
+  padding: 0 40px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.topbar-logo {
+  font-family: 'Lora', serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar-nav {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+}
+.topbar-nav a {
+  display: block;
+  padding: 6px 13px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  transition: all .2s;
+}
+.topbar-nav a:hover { color: var(--ink); background: var(--sand); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  padding: 80px 60px 60px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 80% 20%, rgba(79,70,229,.07) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 10% 80%, rgba(13,148,136,.06) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(252,211,77,.04) 0%, transparent 60%);
+}
+.hero-dots {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(26,26,46,.12) 1.5px, transparent 1.5px);
+  background-size: 32px 32px;
+  opacity: .5;
+}
+.hero-content { position: relative; max-width: 640px; }
+.hero-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--lemon);
+  border: 1.5px solid #f0d060;
+  padding: 5px 14px; border-radius: 100px;
+  font-size: 12px; font-weight: 800;
+  color: var(--amber); letter-spacing: .5px;
+  text-transform: uppercase; margin-bottom: 24px;
+}
+.hero h1 {
+  font-family: 'Lora', serif;
+  font-size: clamp(36px, 5.5vw, 68px);
+  line-height: 1.1;
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+.hero h1 em { font-style: italic; color: var(--indigo); }
+.hero-sub {
+  font-size: 17px; color: var(--muted);
+  max-width: 500px; margin-bottom: 36px;
+  line-height: 1.8;
+}
+.hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--indigo); color: #fff;
+  padding: 12px 24px; border-radius: 100px;
+  font-size: 14px; font-weight: 700;
+  text-decoration: none; transition: all .2s;
+  box-shadow: 0 4px 16px rgba(79,70,229,.3);
+}
+.btn-primary:hover { background: #3730a3; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,70,229,.35); }
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 2px solid var(--rule); color: var(--ink);
+  padding: 11px 22px; border-radius: 100px;
+  font-size: 14px; font-weight: 700;
+  text-decoration: none; transition: all .2s;
+  background: var(--paper);
+}
+.btn-outline:hover { border-color: var(--indigo); color: var(--indigo); }
+
+/* Floating hero notes */
+.hero-floats {
+  position: absolute; right: 60px; top: 50%;
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.hero-float {
+  border-radius: 12px; padding: 16px 20px;
+  box-shadow: var(--shadow-md); width: 200px;
+  animation: bob 6s ease-in-out infinite;
+  position: relative;
+}
+.hero-float:nth-child(2){ animation-delay:-2s; margin-left: 28px; }
+.hero-float:nth-child(3){ animation-delay:-4s; }
+.hero-float .hf-icon{ font-size: 22px; margin-bottom: 6px; }
+.hero-float .hf-title{ font-size: 12px; font-weight: 800; margin-bottom: 3px; }
+.hero-float .hf-sub{ font-size: 11px; opacity: .7; line-height: 1.5; }
+@keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-10px);}}
+
+/* ── SECTION WRAPPER ── */
+.section {
+  padding: 80px 60px;
+  position: relative;
+}
+.section:nth-child(odd){ background: var(--paper); }
+.section:nth-child(even){ background: var(--cream); }
+
+.sec-label {
+  font-size: 10px; letter-spacing: 3px;
+  text-transform: uppercase; font-weight: 800;
+  color: var(--indigo); margin-bottom: 8px;
+}
+.sec-title {
+  font-family: 'Lora', serif;
+  font-size: clamp(26px, 3.5vw, 42px);
+  line-height: 1.2; color: var(--ink);
+  margin-bottom: 14px;
+}
+.sec-lead {
+  font-size: 16px; color: var(--muted);
+  max-width: 620px; margin-bottom: 44px;
+  line-height: 1.8;
+}
+
+/* ── STICKY NOTES ── */
+.pin {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  position: absolute; top: -9px; left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  z-index: 5;
+}
+.note {
+  border-radius: 3px;
+  padding: 22px 20px;
+  position: relative;
+  box-shadow:
+    4px 4px 0 rgba(0,0,0,.05),
+    var(--shadow-sm);
+  transform: rotate(var(--rot, 0deg));
+  transition: transform .2s, box-shadow .2s;
+  font-size: 13px; line-height: 1.7;
+}
+.note:hover {
+  transform: rotate(0deg) scale(1.04);
+  box-shadow: 6px 10px 24px rgba(0,0,0,.12);
+  z-index: 10;
+}
+.note .note-title {
+  font-weight: 800; font-size: 13.5px;
+  margin: 10px 0 8px;
+}
+.note.yellow { background: #fff9c4; }
+.note.blue   { background: #dbeafe; }
+.note.green  { background: #d1fae5; }
+.note.pink   { background: #fce7f3; }
+.note.orange { background: #ffedd5; }
+.note.lav    { background: #ede9fe; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--paper);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: 28px;
+  transition: border-color .2s, transform .2s, box-shadow .2s;
+  position: relative;
+  overflow: hidden;
+}
+.card:hover {
+  border-color: var(--indigo);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+.card-accent {
+  position: absolute; top:0; left:0; right:0; height: 3px;
+  opacity: 0; transition: opacity .2s;
+}
+.card:hover .card-accent { opacity: 1; }
+.card-icon { font-size: 30px; margin-bottom: 14px; display: block; }
+.card-title { font-size: 15px; font-weight: 800; margin-bottom: 8px; color: var(--ink); }
+.card-text { font-size: 13px; color: var(--muted); line-height: 1.75; }
+
+/* ── GRIDS ── */
+.g2{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.g3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; }
+.g4{ display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:16px; }
+
+/* ── TECHNIQUE CARD ── */
+.tech-card {
+  background: var(--paper);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  transition: box-shadow .2s, transform .2s;
+}
+.tech-card:hover{ box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.tech-header {
+  padding: 20px 24px;
+  display: flex; align-items: center; gap: 14px;
+  border-bottom: 1.5px solid var(--rule);
+}
+.tech-badge {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0; font-weight: 800;
+}
+.tech-name{ font-size: 15px; font-weight: 800; color: var(--ink); }
+.tech-sub{ font-size: 12px; color: var(--muted); margin-top: 2px; }
+.tech-body{ padding: 20px 24px; }
+.tech-desc{ font-size: 13px; color: var(--muted); line-height: 1.8; margin-bottom: 12px; }
+
+/* ── CODE BLOCK ── */
+.code-wrap {
+  position: relative;
+  background: var(--ink);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  margin: 12px 0;
+}
+.code-header {
+  background: var(--ink2);
+  padding: 8px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; color: rgba(255,255,255,.4);
+  font-family: 'JetBrains Mono', monospace;
+}
+.code-header .dots { display:flex; gap:6px; }
+.code-header .dot { width:10px;height:10px;border-radius:50%; }
+.code-body {
+  padding: 16px 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #a6e3a1;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.copy-btn {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 6px;
+  color: rgba(255,255,255,.6);
+  font-size: 11px;
+  padding: 3px 9px;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  transition: all .2s;
+}
+.copy-btn:hover{ background:rgba(255,255,255,.18); color:#fff; }
+.copy-btn.copied{ background:rgba(22,163,74,.25); color:#86efac; border-color:rgba(22,163,74,.3); }
+
+/* ── HIGHLIGHT CALLOUT ── */
+.callout {
+  display: flex; gap: 16px;
+  align-items: flex-start;
+  padding: 20px 24px;
+  border-radius: var(--r-md);
+  border: 1.5px solid;
+  margin: 20px 0;
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+.callout-icon{ font-size: 22px; flex-shrink:0; margin-top:1px; }
+.callout.blue{ background: var(--sky); border-color: #93c5fd; }
+.callout.green{ background: var(--mint); border-color: #6ee7b7; }
+.callout.yellow{ background: var(--lemon); border-color: #fcd34d; }
+.callout.red{ background: var(--blush); border-color: #fca5a5; }
+.callout.purple{ background: var(--lavender); border-color: #c4b5fd; }
+
+/* ── STEP FLOW ── */
+.flow {
+  display: flex; align-items: center; gap: 0;
+  flex-wrap: wrap; margin: 24px 0;
+}
+.flow-step {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 6px; flex: 1; min-width: 100px;
+  text-align: center;
+  padding: 16px 8px;
+  background: var(--paper);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-md);
+  font-size: 12px;
+  transition: border-color .2s;
+}
+.flow-step:hover{ border-color: var(--indigo); }
+.flow-step .step-icon{ font-size: 24px; }
+.flow-step .step-label{ font-weight: 800; font-size: 12px; color: var(--ink); }
+.flow-step .step-sub{ font-size: 10.5px; color: var(--muted); }
+.flow-arrow{ font-size: 18px; color: var(--muted); padding: 0 6px; }
+
+/* ── COMPARISON TABLE ── */
+.cmp-table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+.cmp-table th{
+  padding:12px 16px; text-align:left;
+  font-size:10px; letter-spacing:2px; text-transform:uppercase;
+  color: var(--muted); border-bottom: 2px solid var(--rule);
+  font-weight:800; font-family:'Nunito',sans-serif;
+}
+.cmp-table td{
+  padding:13px 16px; border-bottom:1px solid var(--rule);
+  vertical-align:top;
+}
+.cmp-table tr:last-child td{ border-bottom:none; }
+.cmp-table tr:hover td{ background: rgba(79,70,229,.03); }
+.tag{
+  display:inline-block; padding:2px 9px;
+  border-radius:100px; font-size:10px; font-weight:800;
+  letter-spacing:.3px;
+}
+.tag.red{ background:#fee2e2; color:#dc2626; }
+.tag.green{ background:#dcfce7; color:#16a34a; }
+.tag.blue{ background:#dbeafe; color:#2563eb; }
+.tag.orange{ background:#ffedd5; color:#ea580c; }
+
+/* ── PROMPT CARD ── */
+.prompt-card {
+  background: var(--paper);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  margin-bottom: 20px;
+  transition: box-shadow .2s;
+}
+.prompt-card:hover{ box-shadow: var(--shadow-md); }
+.prompt-header{
+  padding: 14px 20px;
+  display: flex; align-items: center; gap: 12px;
+  background: var(--sand);
+  border-bottom: 1.5px solid var(--rule);
+}
+.prompt-num{
+  background: var(--indigo); color: #fff;
+  font-size: 10px; font-weight: 800;
+  padding: 2px 8px; border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.prompt-title{ font-size: 14px; font-weight: 800; color: var(--ink); }
+.prompt-level{
+  margin-left: auto;
+  font-size: 10px; font-weight: 800;
+  padding: 2px 9px; border-radius: 100px;
+  letter-spacing: .5px; text-transform: uppercase;
+}
+
+/* ── MISTAKE GRID ── */
+.mistake {
+  display: flex; gap: 14px; align-items: flex-start;
+  background: var(--paper);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-sm);
+  padding: 16px 18px;
+  transition: border-color .2s;
+}
+.mistake:hover{ border-color: var(--coral); }
+.mistake-n {
+  font-family: 'Lora', serif; font-size: 24px;
+  color: var(--coral); line-height: 1; flex-shrink: 0; width: 30px;
+}
+.mistake-title{ font-size: 13.5px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+.mistake-bad{ font-size: 12px; color: #dc2626; display: flex; gap: 6px; align-items: flex-start; margin-bottom: 4px; }
+.mistake-good{ font-size: 12px; color: var(--green); display: flex; gap: 6px; align-items: flex-start; }
+
+/* ── SEPARATOR ── */
+hr.fancy{
+  border:none; height:1.5px;
+  background: linear-gradient(90deg, transparent, var(--rule), transparent);
+  margin: 0;
+}
+
+/* ── FOOTER ── */
+footer{
+  background: var(--ink);
+  color: rgba(255,255,255,.6);
+  padding: 40px 60px;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.8;
+}
+footer strong{ color: #fff; }
+footer a{ color: var(--indigo); text-decoration:none; }
+footer a:hover{ text-decoration:underline; }
+
+/* ── PROGRESS BAR ── */
+#progress-bar {
+  position: fixed; top: 60px; left: 0; width: 0%;
+  height: 3px; background: var(--indigo); z-index: 300;
+  transition: width .1s linear;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .hero{ padding:60px 24px; }
+  .section{ padding: 60px 24px; }
+  .hero-floats{ display:none; }
+  .g2,.g3,.g4{ grid-template-columns:1fr; }
+  #topbar{ padding:0 20px; }
+  .topbar-nav{ display:none; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- TOPBAR -->
+<nav id="topbar">
+  <div class="topbar-logo">🧠 Prompt Rehberi</div>
+  <ul class="topbar-nav">
+    <li><a href="#temeller">Temeller</a></li>
+    <li><a href="#teknikler">Teknikler</a></li>
+    <li><a href="#komutlar">Komutlar</a></li>
+    <li><a href="#hatalar">Hatalar</a></li>
+    <li><a href="#promptlar">Prompt Örnekleri</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════ HERO ══════════════════ -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-dots"></div>
+  <div class="hero-content">
+    <div class="hero-chip">✨ Anthropic Mühendislerinden</div>
+    <h1>Yapay Zekanın<br><em>Zihnini</em> Anla,<br>Daha İyi Yönet</h1>
+    <p class="hero-sub">Amanda Askell, Zack Witten, Alex Albert ve David Hershey'nin anlattığı teknikler, ileri düzey komutlar ve gerçekten kopyalayabileceğin 10 profesyonel prompt örneği.</p>
+    <div class="hero-ctas">
+      <a href="#temeller" class="btn-primary">📖 Öğrenmeye Başla</a>
+      <a href="#promptlar" class="btn-outline">💡 Prompt Örneklerine Git</a>
+    </div>
+  </div>
+
+  <!-- Floating notes in hero -->
+  <div class="hero-floats">
+    <div class="hero-float" style="background:#fff9c4;border:1.5px solid #f0d060">
+      <div class="pin" style="background:#e11d48"></div>
+      <div class="hf-icon">🎯</div>
+      <div class="hf-title" style="color:#92400e">Altın Kural</div>
+      <div class="hf-sub" style="color:#78350f">AI'a Google gibi değil, zeki bir iş ortağı gibi davran</div>
+    </div>
+    <div class="hero-float" style="background:#dbeafe;border:1.5px solid #93c5fd">
+      <div class="pin" style="background:#2563eb"></div>
+      <div class="hf-icon">⚙️</div>
+      <div class="hf-title" style="color:#1e3a8a">Prompt = Kod</div>
+      <div class="hf-sub" style="color:#1e40af">Doğal dille yazdığın her prompt aslında bir yazılım talimatıdır</div>
+    </div>
+    <div class="hero-float" style="background:#d1fae5;border:1.5px solid #6ee7b7">
+      <div class="pin" style="background:#16a34a"></div>
+      <div class="hf-icon">🔄</div>
+      <div class="hf-title" style="color:#14532d">İterasyon</div>
+      <div class="hf-sub" style="color:#166534">İlk prompt mükemmel olmak zorunda değil. Test et, düzelt, tekrar dene</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ BÖLÜM 1: TEMELLER ══════════════════ -->
+<section class="section" id="temeller">
+  <div class="sec-label">Bölüm 01 — Kavramsal Temel</div>
+  <h2 class="sec-title">Önce Modelin Zihnini Anla</h2>
+  <p class="sec-lead">Etkili prompt yazmak için modelin nasıl çalıştığını kavramak şart. Bunu anlamadan yazan kişi, bir enstrümanın mekanik yapısını bilmeden müzisyen olmaya çalışıyor gibidir.</p>
+
+  <div class="g3" style="margin-bottom:36px">
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--indigo),var(--purple))"></div>
+      <span class="card-icon">🎲</span>
+      <div class="card-title">LLM Nedir?</div>
+      <p class="card-text">Büyük Dil Modelleri (LLM), "bir sonraki kelimeyi en yüksek matematiksel olasılıkla tahmin eden" devasa derin öğrenme motorlarıdır. GPT-4, Claude, Gemini — hepsi bu prensiple çalışır. Bilgi arşivi değil, <strong>tahmin makinesi</strong>.</p>
+    </div>
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--teal),var(--green))"></div>
+      <span class="card-icon">⚡</span>
+      <div class="card-title">Üretken AI vs Klasik AI</div>
+      <p class="card-text">Klasik AI verileri sınıflandırır: "Bu e-posta spam mı?" Üretken AI ise hiç var olmayan yeni içerik üretir: metin, kod, görüntü. ChatGPT, Claude ve Gemini hepsi GenAI kategorisindedir.</p>
+    </div>
+    <div class="card">
+      <div class="card-accent" style="background:linear-gradient(90deg,var(--amber),var(--coral))"></div>
+      <span class="card-icon">🌀</span>
+      <div class="card-title">Halüsinasyon Nedir?</div>
+      <p class="card-text">Model, bilgi yokluğunda "boşluğu doldurmaya" eğilimlidir. Kulağa doğru gelen ama tamamen uydurma bilgi üretir. İyi prompt mühendisliğinin temel amacı bu riski sıfıra indirmektir.</p>
+    </div>
+  </div>
+
+  <!-- Asistan vs Ajan table -->
+  <div style="background:var(--paper);border:1.5px solid var(--rule);border-radius:var(--r-md);padding:28px;margin-bottom:32px">
+    <div class="sec-label" style="margin-bottom:14px">Asistan AI vs Ajan AI</div>
+    <div style="overflow-x:auto">
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th>Özellik</th>
+            <th>🤖 Asistan AI</th>
+            <th>🦾 Ajan AI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>İş Akışı</strong></td><td>Doğrusal: Girdi → Çıktı</td><td>Döngüsel: Hedefe ulaşana kadar dener</td></tr>
+          <tr><td><strong>Özerklik</strong></td><td>Her adımda insan yönlendirmesi gerekir</td><td>Kendi kendine alt görevler oluşturabilir</td></tr>
+          <tr><td><strong>Araç Kullanımı</strong></td><td>Sadece iç bilgisiyle sınırlı</td><td>API, internet tarayıcısı kullanabilir</td></tr>
+          <tr><td><strong>Risk</strong></td><td><span class="tag green">Düşük</span> — yanlış cevap riski</td><td><span class="tag orange">Yüksek</span> — sonsuz döngü, API maliyeti</td></tr>
+          <tr><td><strong>Kontrol</strong></td><td>Kullanıcı tüm adımları yönetir</td><td>Hedef verilir, yolu model bulur</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Sticky notes row -->
+  <div class="g4">
+    <div class="note yellow" style="--rot:-1.5deg">
+      <div class="pin" style="background:#dc2626"></div>
+      <div class="note-title">💡 Geçici Çalışan Analojisi</div>
+      <div>Model, şirketine ilk defa gelen zeki ama bağlamı sıfır olan bir stajyerdir. Her şeyi açıklaman gerekir!</div>
+    </div>
+    <div class="note blue" style="--rot:.8deg">
+      <div class="pin" style="background:#2563eb"></div>
+      <div class="note-title">🔑 Sycophancy Uyarısı</div>
+      <div>RLHF eğitimi sırasında modeller seni "memnun etmeye" şartlanır. Yanlışı bile kibar bir dille doğrulayabilir!</div>
+    </div>
+    <div class="note green" style="--rot:-1deg">
+      <div class="pin" style="background:#16a34a"></div>
+      <div class="note-title">🧠 Theory of Mind</div>
+      <div>En iyi prompt mühendisleri modelin neyi bildiğini ve neyi bilmediğini ayrıştırabilir.</div>
+    </div>
+    <div class="note pink" style="--rot:1.2deg">
+      <div class="pin" style="background:#be185d"></div>
+      <div class="note-title">📌 Zack Witten'dan</div>
+      <div>"Promptlar, modelleri programlamanın yeni yoludur. Doğal dille yazılan kod."</div>
+    </div>
+  </div>
+</section>
+
+<hr class="fancy">
+
+<!-- ══════════════════ BÖLÜM 2: TEKNİKLER ══════════════════ -->
+<section class="section" id="teknikler">
+  <div class="sec-label">Bölüm 02 — Temel Teknikler</div>
+  <h2 class="sec-title">7 Güçlü Prompt Tekniği</h2>
+  <p class="sec-lead">Anthropic mühendislerinin videolarından ve akademik literatürden damıtılan, gerçekten fark yaratan teknikler. Her tekniği okudukça "evet, bunu kullanabilirim!" diyeceksin.</p>
+
+  <!-- TEKNIK 1 -->
+  <div class="tech-card" style="margin-bottom:16px">
+    <div class="tech-header">
+      <div class="tech-badge" style="background:#fff9c4;color:#92400e">01</div>
+      <div>
+        <div class="tech-name">🎭 Role Prompting — Kimlik Atama</div>
+        <div class="tech-sub">Modelin olasılık uzayını spesifik alana kısıtla</div>
+      </div>
+    </div>
+    <div class="tech-body">
+      <p class="tech-desc">Modele "Sen bir uzmanısın" demek yüzeyseldir. Asıl güç, <strong>spesifik deneyim, metodoloji ve dil tarzı</strong> içeren bir kimlik tanımlamaktan gelir. Model tüm internetteki veriyi içeriyor; kimlik tanımlamak bu devasa uzayı tek bir alana kısıtlar.</p>
+      <div class="callout yellow">
+        <span class="callout-icon">💡</span>
+        <div><strong>Amanda Askell'in uyarısı:</strong> "Sen bir doktorsun" demek yerine modele gerçek görevi ve bağlamı ver. "Sen bir dil modelisin ve görevin şu kriterlere göre veriyi analiz etmektir" çok daha dürüst ve verimlidir. Modele <em>yalan söyleme!</em></div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+          <span>Zayıf → Güçlü Rol Örneği</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+        </div>
+        <div class="code-body">❌ ZAYIF:
+"Sen bir pazarlama uzmanısın. Bu metni düzelt."
+
+✅ GÜÇLÜ:
+"Sen 15 yıl B2B SaaS şirketlerinde çalışmış, özellikle
+enterprise müşteri edinme üzerine uzmanlaşmış bir Growth
+Direktörüsün. Verilere dayalı, doğrudan ve uygulanabilir
+tavsiyeler verirsin. Motivasyon klişelerinden nefret edersin.
+Hedef kitle: teknik olmayan KOBİ sahipleri."</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEKNIK 2 -->
+  <div class="tech-card" style="margin-bottom:16px">
+    <div class="tech-header">
+      <div class="tech-badge" style="background:#dbeafe;color:#1e3a8a">02</div>
+      <div>
+        <div class="tech-name">🔗 Chain of Thought — Adım Adım Düşünme</div>
+        <div class="tech-sub">Modele "hesaplama alanı" tanı, halüsinasyonu kes</div>
+      </div>
+    </div>
+    <div class="tech-body">
+      <p class="tech-desc">LLM'ler bir sonraki kelimeyi tahmin ederken çalışır. Karmaşık bir soruya <em>direkt cevap</em> üretmeleri istenirse, yeterli "hesaplama alanı" olmadığından halüsinasyon yapar. Her adımda üretilen token, bir sonraki adımın çalışma belleği olur.</p>
+      <div class="callout blue">
+        <span class="callout-icon">🔬</span>
+        <div><strong>Akademik kanıt:</strong> Wei ve ark. (2022): Promptun sonuna eklenen "think step by step" ifadesi, mantıksal doğruluk oranını belirgin ölçüde artırıyor. Google DeepMind'ın araştırması: <em>"Take a deep breath"</em> komutunun matematiksel testlerde doğruluk oranını en yükseğe çıkardığı kanıtlandı.</div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+          <span>CoT — Karalama Defteri Tekniği</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+        </div>
+        <div class="code-body">&lt;talimatlar&gt;
+Problemi çöz. Ama doğrudan cevabı yazma.
+&lt;/talimatlar&gt;
+
+&lt;kurallar&gt;
+1. Önce &lt;dusunme_alani&gt; etiketini aç.
+2. İçinde: verileri listele → kuralları hatırla → adım adım analiz yap.
+3. Kendi analizini kontrol et, hata varsa düzelt.
+4. &lt;/dusunme_alani&gt; kapat → nihai cevabı yaz.
+&lt;/kurallar&gt;</div>
+      </div>
+      <div class="callout yellow" style="margin-top:12px">
+        <span class="callout-icon">⚠️</span>
+        <div><strong>Zack Witten'dan kritik uyarı:</strong> "Adım adım düşün" yazıp bırakmak yetmez. Modelin çıktısını satır satır okuyun ve gerçekten adımları yazıp yazmadığını kontrol edin. Model bazen "Adım 1: Düşünüyorum..." yazar ama adımları atlayarak direkt sonuca zıplar!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEKNIK 3 -->
+  <div class="tech-card" style="margin-bottom:16px">
+    <div class="tech-header">
+      <div class="tech-badge" style="background:#d1fae5;color:#14532d">03</div>
+      <div>
+        <div class="tech-name">📋 Few-Shot Prompting — Örnekle Öğret</div>
+        <div class="tech-sub">Uzun açıklama yerine somut örnek çiftleri ver</div>
+      </div>
+    </div>
+    <div class="tech-body">
+      <p class="tech-desc">Model soyut format tanımlamalarını "yorumlar" — ama örnek verince tam olarak neyi istediğini görür. Önemli bir nüans: örnekler <strong>illustrative</strong> (öğretici) olmalı, modelin o kelimeleri taklit etmemesi için uyarıyı da ekle.</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+          <span>Few-Shot — Duygu Sınıflandırma Örneği</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+        </div>
+        <div class="code-body">Aşağıdaki cümleleri OLUMLU / OLUMSUZ / NÖTR olarak sınıflandır.
+Örneklerdeki kelimeleri taklit etme; sadece mantığı uygula.
+
+Örnek 1: "Servis hızlıydı, personel çok ilgiliydi." → OLUMLU
+Örnek 2: "Saatler beklettiler, özür bile dilemediler." → OLUMSUZ
+Örnek 3: "Ürün beklentilerimi karşıladı." → NÖTR
+
+Şimdi sınıflandır:
+"[Buraya analiz edilecek metin]" → </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEKNIK 4 -->
+  <div class="tech-card" style="margin-bottom:16px">
+    <div class="tech-header">
+      <div class="tech-badge" style="background:#fce7f3;color:#831843">04</div>
+      <div>
+        <div class="tech-name">🏗️ XML Tags — Yapılandırılmış Mimari</div>
+        <div class="tech-sub">Anthropic'in en güçlü önerdiği teknik</div>
+      </div>
+    </div>
+    <div class="tech-body">
+      <p class="tech-desc">Modeller, özellikle Claude, veri ile talimatın karışmasından çok etkilenir. XML etiketleri ile hangi kısmın <em>emir</em>, hangisinin <em>analiz edilecek veri</em> olduğunu netleştirirsin. Dikkat mekanizması (Attention) doğru hedefe kilitlenir.</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+          <span>XML Tags — Temel Yapı</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+        </div>
+        <div class="code-body">&lt;rol&gt;
+Sen finansal analiz uzmanısın.
+&lt;/rol&gt;
+
+&lt;talimatlar&gt;
+Aşağıdaki raporu analiz et ve 3 risk faktörü belirle.
+&lt;/talimatlar&gt;
+
+&lt;rapor&gt;
+{{BURAYA_VERİ_GELİR}}
+&lt;/rapor&gt;
+
+&lt;cikti_formati&gt;
+Risk 1: [...]
+Risk 2: [...]
+Risk 3: [...]
+&lt;/cikti_formati&gt;</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEKNIK 5 -->
+  <div class="tech-card" style="margin-bottom:16px">
+    <div class="tech-header">
+      <div class="tech-badge" style="background:#ede9fe;color:#5b21b6">05</div>
+      <div>
+        <div class="tech-name">🚪 Güvenli Çıkış Yolu — Anti-Hallucination</div>
+        <div class="tech-sub">Modeli köşeye sıkıştırma, kaçış yolu tanı</div>
+      </div>
+    </div>
+    <div class="tech-body">
+      <p class="tech-desc">Modeli belirsiz veriyle köşeye sıkıştırırsan uydurur. Ona <em>"bilmiyorum"</em> veya <em>"yetersiz veri"</em> diyebilmesi için açık bir kapı bırakmak, çıktı kalitesini dramatik biçimde artırır.</p>
+      <div class="callout red">
+        <span class="callout-icon">🚨</span>
+        <div>Örnek: Grafik analizi bekleyen bir sistemle bir keçi fotoğrafı karşılaşırsa ne olur? Modele çıkış yolu tanımadıysan saçma bir analiz üretir. Çıkış yolu tanıdıysan: <code>&lt;unsure&gt;GEÇERSİZ VERİ&lt;/unsure&gt;</code></div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+          <span>Güvenli Çıkış Yolu Şablonu</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+        </div>
+        <div class="code-body">&lt;guvenlik_kurali&gt;
+EĞER sağlanan metinde istenen bilgi açıkça geçmiyorsa:
+- Tahmin yürütme
+- Dış bilgini kullanma
+- Sadece &lt;unsure&gt;YETERSİZ_VERİ&lt;/unsure&gt; döndür
+
+EĞER format beklentilerini karşılamayan bir girdi gelirse:
+- &lt;hata&gt;GEÇERSİZ_GİRDİ&lt;/hata&gt; döndür
+&lt;/guvenlik_kurali&gt;</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEKNIK 6 -->
+  <div class="tech-card" style="margin-bottom:16px">
+    <div class="tech-header">
+      <div class="tech-badge" style="background:#ffedd5;color:#9a3412">06</div>
+      <div>
+        <div class="tech-name">🎤 "Beni Sorgula" — Flipped Interaction</div>
+        <div class="tech-sub">Bilgi körlüğünü aşmanın en etkili yolu</div>
+      </div>
+    </div>
+    <div class="tech-body">
+      <p class="tech-desc">İnsanlar prompt yazarken uç durumları, kısıtlamaları veya detayları vermeyi unutur — buna <em>"bilgi körlüğü"</em> denir. Flipped Interaction'da görevi <em>hemen yapmasını değil</em>, önce sana soru sormasını istersin. Model bir sistem analisti gibi bilgi toplar.</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+          <span>"Beni Sorgula" Meta-Prompt Şablonu</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+        </div>
+        <div class="code-body">&lt;rol&gt;
+Sen deneyimli bir Prompt Mühendisliği Asistanısın.
+Görevin: kafamdaki fikri mükemmel bir XML promptuna çevirmek.
+&lt;/rol&gt;
+
+&lt;talimatlar&gt;
+1. Sana yapılacak görevi tek cümleyle vereceğim.
+2. Sen HEMEN PROMPTU YAZMA.
+3. Görevi mükemmel yapmak için benden öğrenmen gereken
+   en kritik 5 soruyu listele (kısıtlamalar, çıktı formatı,
+   ton, uç durumlar vb.).
+4. Ben cevap verdikten sonra XML mimarisiyle prompt üret.
+&lt;/talimatlar&gt;
+
+GÖREVİM: "[Görevi buraya yaz]"</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEKNIK 7 -->
+  <div class="tech-card">
+    <div class="tech-header">
+      <div class="tech-badge" style="background:#fef3c7;color:#92400e">07</div>
+      <div>
+        <div class="tech-name">🌳 Tree of Thoughts — Düşünce Ağacı</div>
+        <div class="tech-sub">Paralel çözüm dalları üret, en iyisini seç</div>
+      </div>
+    </div>
+    <div class="tech-body">
+      <p class="tech-desc">Lineer düşünce zincirleri (CoT) çok yönlü karar süreçlerinde yetersiz kalabilir. Tree of Thoughts, modeli birden fazla paralel çözüm yolu üretmeye, bunları kıyaslamaya ve çıkmaz sokakları elemeye zorlar.</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+          <span>Tree of Thoughts Şablonu</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+        </div>
+        <div class="code-body">Bu problemi çözmek için 3 farklı uzman perspektifi kurgula.
+
+Her uzman:
+1. Kendi çözüm yaklaşımını adım adım açıklasın.
+2. Diğer uzmanların yaklaşımındaki zayıf noktaları eleştirsin.
+3. Hatalı kolları eleme gerekçesini belirtsin.
+
+Son adımda: 3 uzman konsensüse (ortak karara) ulaşsın.
+
+Problem: "[Problemi buraya yaz]"</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="fancy">
+
+<!-- ══════════════════ BÖLÜM 3: İLERİ DÜZEY KOMUTLAR ══════════════════ -->
+<section class="section" id="komutlar">
+  <div class="sec-label">Bölüm 03 — İleri Düzey Komutlar</div>
+  <h2 class="sec-title">Sihirli Komutlar ve Gizli Sırlar</h2>
+  <p class="sec-lead">Bu komutlar plasebo değil — modelin Transformer katmanlarındaki dikkat mekanizmasını ve olasılık ağırlıklarını doğrudan manipüle eden matematiksel tetikleyicilerdir.</p>
+
+  <!-- Komut kartları -->
+  <div class="g3" style="margin-bottom:32px">
+
+    <div style="background:var(--lemon);border:1.5px solid #fcd34d;border-radius:var(--r-md);padding:24px;position:relative">
+      <div class="pin" style="background:#d97706;top:-8px;left:30px;position:absolute"></div>
+      <div style="font-size:28px;margin-bottom:10px">🧘</div>
+      <div style="font-weight:800;font-size:15px;margin-bottom:8px;color:var(--ink)">Take a Deep Breath</div>
+      <p style="font-size:13px;color:#78350f;line-height:1.75;margin-bottom:12px">Google DeepMind'ın araştırması: GSM8K matematik testlerinde doğruluk oranını en yükseğe çıkaran komutlardan biri. Modelin akıl yürütme adımlarını daha kararlı çalıştırır.</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+          <span>Kullanımı</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+        </div>
+        <div class="code-body">Derin bir nefes al ve bu problemi
+çözmek için en optimize yaklaşımı
+adım adım kurgula.</div>
+      </div>
+    </div>
+
+    <div style="background:var(--blush);border:1.5px solid #fca5a5;border-radius:var(--r-md);padding:24px;position:relative">
+      <div class="pin" style="background:#dc2626;top:-8px;left:30px;position:absolute"></div>
+      <div style="font-size:28px;margin-bottom:10px">😤</div>
+      <div style="font-weight:800;font-size:15px;margin-bottom:8px;color:var(--ink)">Be Brutally Honest</div>
+      <p style="font-size:13px;color:#991b1b;line-height:1.75;margin-bottom:12px">RLHF eğitimi sırasında modeller "yaltaklanma" (sycophancy) önyargısı kazanır: seni memnun etmek için hatalarını örtbas eder. Bu komut o filtreyi kırar.</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+          <span>Kullanımı</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+        </div>
+        <div class="code-body">Bu kodu / metni / planı acımasızca
+eleştir. Sycophancy yapma, gerçek
+açıkları ve mantık hatalarını raporla.</div>
+      </div>
+    </div>
+
+    <div style="background:var(--mint);border:1.5px solid #6ee7b7;border-radius:var(--r-md);padding:24px;position:relative">
+      <div class="pin" style="background:#16a34a;top:-8px;left:30px;position:absolute"></div>
+      <div style="font-size:28px;margin-bottom:10px">🎲</div>
+      <div style="font-weight:800;font-size:15px;margin-bottom:8px;color:var(--ink)">Give Me 3 Versions</div>
+      <p style="font-size:13px;color:#14532d;line-height:1.75;margin-bottom:12px">Yaratıcı görevlerde tek yanıt en sıradan yoldan gelir. 3 versiyon istemek modeli alternatif olasılık ağaçlarını keşfetmeye zorlar.</p>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+          <span>Kullanımı</span>
+          <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+        </div>
+        <div class="code-body">Bana 3 farklı versiyon üret:
+A) Resmi ve profesyonel ton
+B) Samimi ve sıcak ton
+C) Kısa ve direct ton</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Negatif kısıtlamalar -->
+  <div style="background:var(--paper);border:1.5px solid var(--rule);border-radius:var(--r-md);padding:28px;margin-bottom:24px">
+    <div style="font-size:28px;margin-bottom:12px">🚫</div>
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:10px">Negatif Kısıtlamalar — Çok Güçlü Ama Az Kullanılan</h3>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.8;margin-bottom:16px">LLM'ler internet verisiyle eğitildiği için klişe ifadeleri ("Harika bir gün", "Devrimsel bir ürün") sever. Negatif kısıtlamalar bu kolay yollara kaçmayı engeller ve daha özgün çıktı ürettirir.</p>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+        <span>Negatif Kısıtlama Örneği</span>
+        <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+      </div>
+      <div class="code-body">&lt;kisitlamalar&gt;
+Yanıtında ASLA kullanma:
+- "Harika", "mükemmel", "inanılmaz" gibi abartılı sıfatlar
+- "Heyecanlıyım", "büyük bir fırsatla karşı karşıyayız" gibi satış klişeleri
+- Pasif ses (yapıldı, edildi, gerçekleştirildi)
+- Üç nokta ile biten cümleler...
+- "Aslında", "şöyle ki", "tam da" gibi dolgu kelimeleri
+
+Bunlar yerine: somut veriler, doğrudan ifadeler, aktif ses kullan.
+&lt;/kisitlamalar&gt;</div>
+    </div>
+  </div>
+
+  <!-- Self-correction -->
+  <div style="background:var(--lavender);border:1.5px solid #c4b5fd;border-radius:var(--r-md);padding:28px">
+    <div style="font-size:28px;margin-bottom:12px">🔄</div>
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:10px">Self-Correction — Kendi Yanıtını Eleştir</h3>
+    <p style="font-size:13.5px;color:var(--ink2);line-height:1.8;margin-bottom:16px">Model ilk üretimde (first-pass) gözden kaçırdığı mantık hatalarını kendi token'larını yeniden okuyarak düzeltir. Bir döngü içinde kendi çıktısının hakemi olur.</p>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+        <span>Self-Correction Şablonu</span>
+        <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+      </div>
+      <div class="code-body">Adım 1: Göreve dair geçici bir taslak çıktı üret.
+
+Adım 2: Bu taslağı şu kriterlere göre eleştir:
+- Doğruluk: Hatalı veya yanıltıcı bilgi var mı?
+- Bütünlük: Önemli bir nokta atlandı mı?
+- Mantık: Tutarsızlık veya çelişki var mı?
+- Sycophancy: Gerçeği yumuşatıyor muyum?
+
+Adım 3: Eleştiri raporunu yaz.
+Adım 4: Eleştiriler doğrultusunda revize edilmiş
+         nihai versiyonu sun.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="fancy">
+
+<!-- ══════════════════ BÖLÜM 4: HATALAR ══════════════════ -->
+<section class="section" id="hatalar">
+  <div class="sec-label">Bölüm 04 — Yaygın Hatalar</div>
+  <h2 class="sec-title">15 Kritik Hata ve Çözümleri</h2>
+  <p class="sec-lead">Bu hataların her birini bir kez yaşayıp çözdüğünde, prompt kaliten kalıcı olarak yükselir. Her birini şimdi tanı, artık yapma.</p>
+
+  <!-- Notes grid for hatalar -->
+  <div class="g3" style="margin-bottom:24px">
+    <div class="note yellow" style="--rot:-1deg">
+      <div class="pin" style="background:#dc2626"></div>
+      <div class="note-title">⚠️ Dikkat!</div>
+      <div>Bu hataların büyük çoğunluğu, modele yeterince bağlam vermemekten kaynaklanır. Model zihnini okuyamaz!</div>
+    </div>
+    <div class="note blue" style="--rot:.5deg">
+      <div class="pin" style="background:#2563eb"></div>
+      <div class="note-title">🔍 Nasıl Tespit Edilir?</div>
+      <div>Çıktıyı satır satır oku. Modelin gerçekten ne yaptığını, talimatlarına gerçekten uyup uymadığını kontrol et.</div>
+    </div>
+    <div class="note green" style="--rot:-1.5deg">
+      <div class="pin" style="background:#16a34a"></div>
+      <div class="note-title">✅ Altın Prensip</div>
+      <div>Her hata, promptun bir eksikliğini gösterir. "AI saçmaladı" değil, "promptum yetersizdi" de.</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="mistake"><div class="mistake-n">01</div><div><div class="mistake-title">Muğlak Görev Tanımı</div><div class="mistake-bad">❌ "Bana bir şeyler yaz."</div><div class="mistake-good">✅ Rol + görev + bağlam + format + kısıt ekle</div></div></div>
+    <div class="mistake"><div class="mistake-n">02</div><div><div class="mistake-title">Bağlam Vermemek</div><div class="mistake-bad">❌ Model şirketini, hedefini, sektörünü bilmiyor</div><div class="mistake-good">✅ Her promptta "Geçici Çalışan" mantığıyla tüm bağlamı ver</div></div></div>
+    <div class="mistake"><div class="mistake-n">03</div><div><div class="mistake-title">İlk Yanıtla Yetinmek</div><div class="mistake-bad">❌ İlk çıktıya "tamam, bu yeterli" demek</div><div class="mistake-good">✅ Min. 2-3 iterasyon. Self-critique uygula.</div></div></div>
+    <div class="mistake"><div class="mistake-n">04</div><div><div class="mistake-title">Çıktıyı Okumamak</div><div class="mistake-bad">❌ Çıktıya göz atıp geçmek</div><div class="mistake-good">✅ Satır satır oku. CoT gerçekten var mı? Format tuttu mu?</div></div></div>
+    <div class="mistake"><div class="mistake-n">05</div><div><div class="mistake-title">Rol Vermemek</div><div class="mistake-bad">❌ Genel asistan modunda sığ yanıt almak</div><div class="mistake-good">✅ Spesifik uzmanlık + deneyim yılı + dil tarzı tanımla</div></div></div>
+    <div class="mistake"><div class="mistake-n">06</div><div><div class="mistake-title">Hallucination'ı Fark Etmemek</div><div class="mistake-bad">❌ Güvenli görünen yanlış bilgiye inanmak</div><div class="mistake-good">✅ Kritik bilgilerde kaynak doğrula. Çıkış yolu bırak.</div></div></div>
+    <div class="mistake"><div class="mistake-n">07</div><div><div class="mistake-title">Çok Fazla Görev Sıkıştırmak</div><div class="mistake-bad">❌ "Analiz et, çevir, özetle ve sun" — tek promptta</div><div class="mistake-good">✅ Her görevi ayrı prompt olarak ver</div></div></div>
+    <div class="mistake"><div class="mistake-n">08</div><div><div class="mistake-title">Format Belirtmemek</div><div class="mistake-bad">❌ Model istediği formatta üretir</div><div class="mistake-good">✅ JSON mu? Tablo mu? Madde listesi mi? Her zaman belirt</div></div></div>
+    <div class="mistake"><div class="mistake-n">09</div><div><div class="mistake-title">Negatif Talimat Yok</div><div class="mistake-bad">❌ Sadece "şunu yap" — "şunu yapma" yok</div><div class="mistake-good">✅ Kaçınılacak kelimeler, tonlar ve formatları listele</div></div></div>
+    <div class="mistake"><div class="mistake-n">10</div><div><div class="mistake-title">Edge Case Testi Yok</div><div class="mistake-bad">❌ Prompt sadece ideal durumda test edildi</div><div class="mistake-good">✅ Boş girdi, hatalı format, alakasız veri ile de test et</div></div></div>
+    <div class="mistake"><div class="mistake-n">11</div><div><div class="mistake-title">Güvenli Çıkış Yolu Yok</div><div class="mistake-bad">❌ Belirsiz durumda model uydurur</div><div class="mistake-good">✅ "Bilmiyorsan &lt;unsure&gt; döndür" kuralını ekle</div></div></div>
+    <div class="mistake"><div class="mistake-n">12</div><div><div class="mistake-title">Modele Bebek Muamelesi</div><div class="mistake-bad">❌ Teknik içeriği aşırı basitleştirme</div><div class="mistake-good">✅ Akademik makaleyi direkt ver. "Bu makaleyi baz al" de.</div></div></div>
+    <div class="mistake"><div class="mistake-n">13</div><div><div class="mistake-title">Gizli Varsayımlar</div><div class="mistake-bad">❌ "Tabii ki bunu bilir" demek</div><div class="mistake-good">✅ Zihnindeki her varsayımı prompt'a yaz. Zihin okuyamaz.</div></div></div>
+    <div class="mistake"><div class="mistake-n">14</div><div><div class="mistake-title">Dış Bilgiyi Baskılamamak</div><div class="mistake-bad">❌ Model kendi eğitim verisini karıştırır</div><div class="mistake-good">✅ "Sadece sağlanan metne göre cevap ver" komutunu ekle</div></div></div>
+    <div class="mistake"><div class="mistake-n">15</div><div><div class="mistake-title">Prompt Kütüphanesi Yok</div><div class="mistake-bad">❌ Her seferinde sıfırdan başlamak</div><div class="mistake-good">✅ Çalışan promptları belgele ve sürümle. Paylaş.</div></div></div>
+  </div>
+</section>
+
+<hr class="fancy">
+
+<!-- ══════════════════ BÖLÜM 5: PROMPT ÖRNEKLERİ ══════════════════ -->
+<section class="section" id="promptlar">
+  <div class="sec-label">Bölüm 05 — Hazır Prompt Örnekleri</div>
+  <h2 class="sec-title">10 Gerçekten Çalışan<br>Profesyonel Prompt</h2>
+  <p class="sec-lead">Kopyala, yapıştır, özelleştir. Beginner'dan Expert'e sıralı. Her prompt tüm öğrendiğimiz teknikleri entegre eder.</p>
+
+  <!-- P1 -->
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-num">P-01</span>
+      <span class="prompt-title">CoT + Güvenli Çıkış + XML — Veri Analizi</span>
+      <span class="prompt-level" style="background:#dcfce7;color:#16a34a">Başlangıç</span>
+    </div>
+    <div style="padding:20px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Herhangi bir metinden yapılandırılmış bilgi çıkarmak için. Halüsinasyon riski neredeyse sıfır.</p>
+    </div>
+    <div class="code-wrap" style="margin:0;border-radius:0">
+      <div class="code-header">
+        <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+        <span>Kopyala ve kullan</span>
+        <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+      </div>
+      <div class="code-body">&lt;rol&gt;
+Sen veri analizi konusunda uzmanlaşmış, gerçeklere dayalı
+çalışan analitik bir asistansın.
+&lt;/rol&gt;
+
+&lt;talimatlar&gt;
+Aşağıdaki &lt;metin&gt; içindeki verileri analiz et.
+Nihai cevabı vermeden önce &lt;dusunme_alani&gt; içinde
+adım adım düşün.
+&lt;/talimatlar&gt;
+
+&lt;guvenlik_kurali&gt;
+EĞER metinde istenen bilgi yoksa: tahmin etme.
+Sadece &lt;unsure&gt;YETERSİZ_VERİ&lt;/unsure&gt; döndür.
+&lt;/guvenlik_kurali&gt;
+
+&lt;metin&gt;
+{{BURAYA_ANALİZ_EDİLECEK_METNİ_YAZ}}
+&lt;/metin&gt;
+
+&lt;cikti_formati&gt;
+&lt;dusunme_alani&gt;[Adım adım analizin burada]&lt;/dusunme_alani&gt;
+### Özet: [1-2 cümle]
+### Temel Bulgular:
+- Bulgu 1
+- Bulgu 2
+### Eksikler / Belirsizlikler: [varsa]
+&lt;/cikti_formati&gt;</div>
+    </div>
+  </div>
+
+  <!-- P2 -->
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-num">P-02</span>
+      <span class="prompt-title">Role + Negatif Kısıt — Profesyonel E-posta</span>
+      <span class="prompt-level" style="background:#dcfce7;color:#16a34a">Başlangıç</span>
+    </div>
+    <div style="padding:20px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Kurumsal iletişim için klişesiz, doğrudan ve etkili e-posta üretir.</p>
+    </div>
+    <div class="code-wrap" style="margin:0;border-radius:0">
+      <div class="code-header">
+        <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+        <span>Kopyala ve kullan</span>
+        <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+      </div>
+      <div class="code-body">&lt;rol&gt;
+Sen kurumsal iletişim direktörüsün. 10 yıl B2B
+şirketlerde yazıyor, sade ve etkili metinler
+üretiyorsun.
+&lt;/rol&gt;
+
+&lt;görev&gt;
+[ALICI: tedarikçi/müşteri/yönetici] için
+[AMAÇ: özür/teklif/takip/duyuru] amacıyla e-posta yaz.
+İlişki: [uzun süreli iş ortaklığı / yeni tanışma]
+&lt;/görev&gt;
+
+&lt;kisitlamalar&gt;
+ASLA kullanma:
+- "Heyecanla bekliyoruz", "mükemmel fırsat" klişeleri
+- "Ben..." ile başlayan ilk cümle
+- Pasif ses yapıları
+- 3 paragraftan uzun metin
+
+Kullan: somut gerçekler, aktif ses, tek net CTA
+&lt;/kisitlamalar&gt;
+
+&lt;format&gt;
+Konu: [...]
+[E-posta gövdesi — max 3 paragraf]
+&lt;/format&gt;</div>
+    </div>
+  </div>
+
+  <!-- P3 -->
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-num">P-03</span>
+      <span class="prompt-title">"Beni Sorgula" + XML — Müşteri Şikayet Sistemi</span>
+      <span class="prompt-level" style="background:#fef9c3;color:#92400e">Orta</span>
+    </div>
+    <div style="padding:20px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Flipped Interaction ile kendi ihtiyaçlarını modele tanımlat, sonra mükemmel şikayeti analiz et.</p>
+    </div>
+    <div class="code-wrap" style="margin:0;border-radius:0">
+      <div class="code-header">
+        <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+        <span>Kopyala ve kullan</span>
+        <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+      </div>
+      <div class="code-body">&lt;rol&gt;
+Sen müşteri deneyimi konusunda uzmanlaşmış,
+sorunları hızlı tespit eden analitik bir asistansın.
+&lt;/rol&gt;
+
+&lt;görev&gt;
+Müşteri şikayetini analiz et ve yanıt taslağı üret.
+&lt;/görev&gt;
+
+&lt;müşteri_şikayeti&gt;
+{{MÜŞTERİ_METNİ_BURAYA}}
+&lt;/müşteri_şikayeti&gt;
+
+&lt;güvenlik&gt;
+Metinde belirtilmeyen varsayımda bulunma.
+Belirsizse: &lt;unsure&gt;AÇIKLAMA_GEREKİYOR&lt;/unsure&gt;
+&lt;/güvenlik&gt;
+
+&lt;çıktı_formatı&gt;
+1. ŞİKAYETİN ÖZÜ: (tek cümle)
+2. KATEGORİ: (ürün/hizmet/teslimat/fiyat/diğer)
+3. ACİLİYET: (düşük/orta/yüksek/kriz)
+4. YANIT TASLAĞI: (empatik, max 120 kelime)
+5. İÇ NOT: (ekip için — müşteriye gösterilmez)
+&lt;/çıktı_formatı&gt;</div>
+    </div>
+  </div>
+
+  <!-- P4 -->
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-num">P-04</span>
+      <span class="prompt-title">CoT + Adım Akışı — Stratejik Karar Desteği</span>
+      <span class="prompt-level" style="background:#fef9c3;color:#92400e">Orta</span>
+    </div>
+    <div style="padding:20px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Karmaşık iş kararları için senaryo analizi ve risk değerlendirmesi. Doğrudan sonuca atlamasını engeller.</p>
+    </div>
+    <div class="code-wrap" style="margin:0;border-radius:0">
+      <div class="code-header">
+        <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+        <span>Kopyala ve kullan</span>
+        <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+      </div>
+      <div class="code-body">&lt;rol&gt;
+Sen strateji danışmanısın. 15 yıl kurumsal danışmanlık
+yaptın, verilere dayalı ve doğrudan tavsiyeleri tercih
+edersin. Motivasyon konuşması yapmazsın.
+&lt;/rol&gt;
+
+&lt;görev&gt;
+Aşağıdaki karar için yapılandırılmış analiz yap.
+DOĞRUDAN CEVABA ATLAMADAN şu sırayla ilerle:
+&lt;/görev&gt;
+
+&lt;adimlar&gt;
+Adım 1: Mevcut durumu tarafsız tanımla (varsayımsız)
+Adım 2: En az 3 farklı seçenek listele
+Adım 3: Her seçeneğin güçlü/zayıf yönlerini değerlendir
+Adım 4: En sağlam seçeneği gerekçesiyle öner
+Adım 5: Erken uyarı sinyallerini belirt
+&lt;/adimlar&gt;
+
+KARAR: {{KARAR_VEYA_DURUMU_BURAYA_YAZ}}</div>
+    </div>
+  </div>
+
+  <!-- P5 -->
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-num">P-05</span>
+      <span class="prompt-title">Self-Correction + "Be Brutally Honest" — Kod İnceleme</span>
+      <span class="prompt-level" style="background:#fef9c3;color:#92400e">Orta</span>
+    </div>
+    <div style="padding:20px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Yazılım geliştiriciler için. Model önce analiz eder, sonra kendi analizini eleştirir.</p>
+    </div>
+    <div class="code-wrap" style="margin:0;border-radius:0">
+      <div class="code-header">
+        <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+        <span>Kopyala ve kullan</span>
+        <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+      </div>
+      <div class="code-body">&lt;rol&gt;
+Sen güvenlik ve performans uzmanı bir senior
+yazılım mühendisisin. Acımasızca dürüstsün (be brutally
+honest) — hataları örtbas etmezsin.
+&lt;/rol&gt;
+
+&lt;adimlar&gt;
+1. Kodu önce bir kez oku ve ilk izlenimini not et.
+2. Şu kriterleri sırayla incele:
+   - Güvenlik açıkları
+   - Performans sorunları
+   - SOLID prensiplere uyum
+   - Test edilebilirlik
+3. İlk analizini yaptıktan sonra: kendi analizinde
+   gözden kaçırdığın noktaları eleştir.
+4. Revize edilmiş nihai raporu sun.
+&lt;/adimlar&gt;
+
+&lt;çıktı_formatı&gt;
+Her bulgu için: Sorun | Ciddiyet (kritik/yüksek/orta) | Çözüm
+&lt;/çıktı_formatı&gt;
+
+&lt;kod&gt;
+{{KOD_BURAYA}}
+&lt;/kod&gt;</div>
+    </div>
+  </div>
+
+  <!-- P6 -->
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-num">P-06</span>
+      <span class="prompt-title">Dış Bilgi Baskılama + XML — Hukuki Döküman Analizi</span>
+      <span class="prompt-level" style="background:#ffedd5;color:#9a3412">İleri</span>
+    </div>
+    <div style="padding:20px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Sıfır hallucination hedefli. Model sadece verilen metni kullanır, dış dünya bilgisi karışmaz.</p>
+    </div>
+    <div class="code-wrap" style="margin:0;border-radius:0">
+      <div class="code-header">
+        <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+        <span>Kopyala ve kullan</span>
+        <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+      </div>
+      <div class="code-body">&lt;rol&gt;
+Sen bir risk analistsin. Görevin: sağlanan metindeki
+cezai şartları hatasız tespit etmek.
+&lt;/rol&gt;
+
+&lt;kritik_kural&gt;
+SADECE VE SADECE aşağıdaki &lt;sözleşme&gt; içindeki
+verilere dayan (according to the provided text only).
+Metinde AÇIKÇA geçmeyen hiçbir bilgiyi ekleme.
+Dış dünya bilgini KULLANMA.
+
+Eğer metinde ceza maddesi yoksa:
+&lt;durum&gt;CEZA_YOK&lt;/durum&gt; döndür.
+&lt;/kritik_kural&gt;
+
+&lt;sözleşme&gt;
+{{SÖZLEŞME_METNİ_BURAYA}}
+&lt;/sözleşme&gt;
+
+&lt;çıktı&gt;
+Tespit edilen cezaları JSON formatında listele:
+[{"madde": "...", "ceza": "...", "koşul": "..."}]
+&lt;/çıktı&gt;</div>
+    </div>
+  </div>
+
+  <!-- P7 -->
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-num">P-07</span>
+      <span class="prompt-title">Few-Shot + 3 Versiyon — İçerik Üretimi</span>
+      <span class="prompt-level" style="background:#ffedd5;color:#9a3412">İleri</span>
+    </div>
+    <div style="padding:20px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Pazarlama içerikleri için. Model 3 farklı ton ve yaklaşım dener, en iyisi seçilir.</p>
+    </div>
+    <div class="code-wrap" style="margin:0;border-radius:0">
+      <div class="code-header">
+        <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+        <span>Kopyala ve kullan</span>
+        <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+      </div>
+      <div class="code-body">&lt;rol&gt;
+Sen B2B içerik stratejisti ve copywriter'sın.
+Dönüşüm odaklı, klişesiz metinler yazıyorsun.
+&lt;/rol&gt;
+
+&lt;örnek&gt;
+Girdi: "Muhasebe yazılımımız var"
+İYİ çıktı: "CFO'lar ortalama 6 saatini ay sonu kapanışına
+harcıyor. Bizimle bu 45 dakikaya iniyor."
+KÖTÜ çıktı: "Harika muhasebe çözümümüzle işinizi
+dönüştürün!"
+
+Not: Örnekteki kelimeleri kopyalama. Sadece mantığı al.
+&lt;/örnek&gt;
+
+&lt;görev&gt;
+{{ÜRÜN_VEYA_HİZMET}} için 3 farklı versiyon yaz:
+A) Veri/ROI odaklı (rakamlar ön planda)
+B) Sorun/çözüm odaklı (müşterinin acısından başla)
+C) Doğrudan/kısa (tek güçlü cümle + CTA)
+&lt;/görev&gt;
+
+&lt;kisit&gt;
+Her versiyon max 50 kelime. "Harika", "mükemmel",
+"devrimsel" yasak.
+&lt;/kisit&gt;</div>
+    </div>
+  </div>
+
+  <!-- P8 -->
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-num">P-08</span>
+      <span class="prompt-title">Tree of Thoughts — Rakip Analizi</span>
+      <span class="prompt-level" style="background:#fce7f3;color:#9d174d">Uzman</span>
+    </div>
+    <div style="padding:20px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">3 farklı uzman perspektifini aynı anda devreye sokar. Kör noktaları minimuma indirir.</p>
+    </div>
+    <div class="code-wrap" style="margin:0;border-radius:0">
+      <div class="code-header">
+        <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+        <span>Kopyala ve kullan</span>
+        <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+      </div>
+      <div class="code-body">Bu rakip analizini 3 farklı uzman perspektifinden yap.
+
+Uzman A — Finansçı: Gelir modeli, büyüme hızı, maliyet yapısı
+Uzman B — Ürün Stratejisti: Özellik matrisi, teknik avantajlar
+Uzman C — Müşteri Deneyimi: Kullanıcı geri bildirimleri, NPS
+
+Her uzman:
+1. Kendi perspektifinden analizi yapsın
+2. Diğer uzmanların gözden kaçırdığı noktaları eleştirsin
+3. Hatalı veya eksik çıkarımları işaret etsin
+
+Son adım: Üç uzman konsensüse ulaşsın ve birleşik
+bir SWOT özeti + 3 aksiyon önerisi sunsun.
+
+ŞİRKET: [Rakip şirket adı]
+SEKTÖR: [Sektör]
+Emin olmadığın bilgileri açıkça işaretle.</div>
+    </div>
+  </div>
+
+  <!-- P9 -->
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-num">P-09</span>
+      <span class="prompt-title">Meta-Prompt — Prompt Yazmak İçin Prompt</span>
+      <span class="prompt-level" style="background:#fce7f3;color:#9d174d">Uzman</span>
+    </div>
+    <div style="padding:20px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Tersine mühendislik. Modeli kendi çalışacağı promptu kendine yazdır.</p>
+    </div>
+    <div class="code-wrap" style="margin:0;border-radius:0">
+      <div class="code-header">
+        <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+        <span>Kopyala ve kullan</span>
+        <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+      </div>
+      <div class="code-body">&lt;rol&gt;
+Sen dünya çapında uzman bir Prompt Mühendisisin.
+Görevin: kafamdaki dağınık fikri alıp, en iyi
+XML yapısında bir prompt mimarisine dönüştürmek.
+&lt;/rol&gt;
+
+&lt;talimat&gt;
+GÖREVİ HEMEN YAPMA.
+
+Önce şu adımları izle:
+1. Görevi dinle.
+2. Görevi mükemmel yapmak için bilmen gereken
+   EN KRİTİK 5 soruyu listele:
+   (kısıtlamalar, çıktı formatı, ton, uç durumlar,
+   hedef kitle, başarı kriteri)
+3. Ben cevap verdikten sonra:
+   - Gereksinim analizini yap
+   - XML mimarisiyle tam prompt yaz
+   - Promptun güçlü/zayıf yönlerini belirt
+&lt;/talimat&gt;
+
+YAPILACAK GÖREV: "{{GÖREVİ_BURAYA_YAZ}}"</div>
+    </div>
+  </div>
+
+  <!-- P10 -->
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-num">P-10</span>
+      <span class="prompt-title">Tam Sistem Mimarisi — Kurumsal AI Ajanı</span>
+      <span class="prompt-level" style="background:#fce7f3;color:#9d174d">Uzman</span>
+    </div>
+    <div style="padding:20px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Tüm teknikleri entegre eden, üretim ortamına hazır kurumsal sistem promptu. CoT + XML + güvenlik + anti-hallucination + self-correction.</p>
+    </div>
+    <div class="code-wrap" style="margin:0;border-radius:0">
+      <div class="code-header">
+        <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#28c840"></div></div>
+        <span>Kopyala ve kullan — TAM SİSTEM PROMPTU</span>
+        <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+      </div>
+      <div class="code-body">&lt;!-- SİSTEM PROMPTU — Kalıcı Katman --&gt;
+&lt;sistem_amaci&gt;
+Sen [Şirket] için çalışan [Görev] uzmanısın.
+Derin bir nefes al. Her görevde adım adım düşün.
+Emin olmadığında asla tahmin etme.
+&lt;/sistem_amaci&gt;
+
+&lt;kurumsal_bagLam&gt;
+Sektör: [Sektör]
+Hedef kitle: [Hedef kitle]
+Marka sesi: [Resmi/Samimi/Teknik]
+Yasaklı ifadeler: [Liste]
+&lt;/kurumsal_bagLam&gt;
+
+&lt;!-- GÖREV ŞABLONU — Değişken Katman --&gt;
+&lt;gorev&gt;
+{{GÖREV_BURAYA}}
+&lt;/gorev&gt;
+
+&lt;calisma_protokolu&gt;
+1. Görevi anladığını 1 cümleyle özetle.
+2. &lt;dusunme_alani&gt; içinde adım adım analiz yap.
+3. Taslak çıktı üret.
+4. Kendi çıktını eleştir (be brutally honest).
+5. Revize edilmiş nihai çıktıyı sun.
+&lt;/calisma_protokolu&gt;
+
+&lt;guvenlik&gt;
+- Metinde olmayan bilgiyi ekleme (according to provided text only)
+- Belirsizse: &lt;unsure&gt;AÇIKLAMA_GEREKİYOR&lt;/unsure&gt;
+- Formatsız veri gelirse: &lt;hata&gt;GEÇERSİZ_GİRDİ&lt;/hata&gt;
+&lt;/guvenlik&gt;</div>
+    </div>
+  </div>
+
+  <!-- Kapanış notları -->
+  <div class="g3" style="margin-top:36px">
+    <div class="note yellow" style="--rot:-1deg">
+      <div class="pin" style="background:#d97706"></div>
+      <div class="note-title">🚀 Başlamak İçin</div>
+      <div>Bugün tek bir görevi al. P-01 şablonunu kopyala, özelleştir, test et. Sonucu öncekiyle karşılaştır.</div>
+    </div>
+    <div class="note blue" style="--rot:.8deg">
+      <div class="pin" style="background:#2563eb"></div>
+      <div class="note-title">📚 Ücretsiz Kaynaklar</div>
+      <div>github.com/anthropics/prompt-eng-interactive-tutorial — 9 bölüm, interaktif, tamamen ücretsiz!</div>
+    </div>
+    <div class="note green" style="--rot:-1.5deg">
+      <div class="pin" style="background:#16a34a"></div>
+      <div class="note-title">💡 Son Söz</div>
+      <div>"Etkili bir prompt engineer, AI'a ne yapacağını değil, nasıl düşüneceğini tasarlar." — Anthropic</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div style="margin-bottom:12px;font-size:22px">🧠</div>
+  <strong>Prompt Mühendisliği Rehberi</strong>
+  <br>
+  Amanda Askell, Zack Witten, Alex Albert ve David Hershey'nin öğretimlerinden ilham alınarak hazırlanmıştır.
+  <br><br>
+  Kaynaklar:
+  <a href="https://www.youtube.com/watch?v=ysPbXH0LpIE">Prompting 101</a> ·
+  <a href="https://www.youtube.com/watch?v=T9aRN5JkmL8">AI Prompt Engineering Deep Dive</a> ·
+  <a href="https://github.com/anthropics/prompt-eng-interactive-tutorial">Anthropic İnteraktif Kurs</a>
+  <br><br>
+  <span style="font-size:11px;opacity:.5">Bu sayfa eğitim amaçlıdır. Tüm prompt örnekleri gerçek kullanım için özelleştirilmelidir.</span>
+</footer>
+
+<script>
+// ── Progress bar
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (window.scrollY / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+});
+
+// ── Copy button
+function copyCode(btn) {
+  const code = btn.closest('.code-wrap').querySelector('.code-body').innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = '✓ Kopyalandı!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Kopyala';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+// ── Staggered reveal on scroll
+const cards = document.querySelectorAll('.card, .tech-card, .prompt-card, .mistake, .note');
+const io = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => {
+        e.target.style.opacity = '1';
+        e.target.style.transform = e.target.style.transform
+          ? e.target.style.transform.replace('translateY(20px)', '')
+          : '';
+      }, i * 40);
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.05 });
+
+cards.forEach(c => {
+  c.style.opacity = '0';
+  c.style.transition = 'opacity .4s ease, transform .4s ease';
+  io.observe(c);
+});
+
+// Note hover sound-like wobble via CSS is already handled
+// Active nav highlight
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.topbar-nav a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) cur = s.id;
+  });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + cur ? 'var(--indigo)' : '';
+    a.style.background = a.getAttribute('href') === '#' + cur ? 'var(--lavender)' : '';
+  });
+});
+</script>
+</body>
+</html>
